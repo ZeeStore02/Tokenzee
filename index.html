@@ -8,17 +8,19 @@
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background: #030712; color: #ffffff; min-height: 100vh; padding: 20px; }
-        .container { max-width: 1000px; margin: 0 auto; }
+        .container { max-width: 1100px; margin: 0 auto; }
         .header { background: rgba(3, 15, 30, 0.9); backdrop-filter: blur(10px); border: 1px solid rgba(0, 240, 255, 0.3); padding: 20px; border-radius: 15px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; box-shadow: 0 5px 20px rgba(0, 240, 255, 0.15); }
         .logo { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: bold; color: #00f0ff; text-shadow: 0 0 10px rgba(0, 240, 255, 0.5); }
         .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-        .tab-btn { flex: 1; min-width: 140px; padding: 12px; background: rgba(3, 15, 30, 0.8); border: 1px solid rgba(0, 240, 255, 0.3); color: #b0c4de; border-radius: 10px; font-weight: bold; cursor: pointer; text-align: center; }
+        .tab-btn { flex: 1; min-width: 140px; padding: 12px; background: rgba(3, 15, 30, 0.8); border: 1px solid rgba(0, 240, 255, 0.3); color: #b0c4de; border-radius: 10px; font-weight: bold; cursor: pointer; text-align: center; transition: 0.2s; }
         .tab-btn.active, .tab-btn:hover { background: rgba(0, 240, 255, 0.2); border-color: #00f0ff; color: #00f0ff; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
         .panel { background: rgba(3, 15, 30, 0.85); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 15px; padding: 20px; margin-bottom: 20px; }
-        .panel h3 { color: #00f0ff; margin-bottom: 15px; font-size: 18px; }
-        .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 12px; }
+        .panel.premium-panel { border-color: rgba(0, 240, 255, 0.5); box-shadow: 0 4px 18px rgba(0, 240, 255, 0.08); }
+        .panel.free-panel { border-color: rgba(176, 196, 222, 0.35); }
+        .panel h3 { color: #00f0ff; margin-bottom: 15px; font-size: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .form-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 0.8fr auto; gap: 12px; }
         .config-grid { display: grid; grid-template-columns: 80px 1fr 2fr 100px; gap: 10px; align-items: center; margin-bottom: 10px; }
         @media(max-width: 768px) { 
             .form-grid { grid-template-columns: 1fr; } 
@@ -26,18 +28,32 @@
         }
         input, select, textarea { width: 100%; padding: 12px; background: rgba(3, 7, 18, 0.9); border: 1px solid rgba(0, 240, 255, 0.4); border-radius: 8px; color: white; font-size: 14px; outline: none; }
         input:focus, select:focus, textarea:focus { border-color: #00f0ff; box-shadow: 0 0 8px rgba(0, 240, 255, 0.4); }
-        .btn { background: rgba(0, 240, 255, 0.2); border: 1px solid #00f0ff; color: white; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
+        .btn { background: rgba(0, 240, 255, 0.2); border: 1px solid #00f0ff; color: white; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
         .btn:hover { background: rgba(0, 240, 255, 0.5); }
         .btn-danger { background: rgba(255, 0, 0, 0.2); border-color: #ff4444; color: #ff4444; padding: 6px 12px; font-size: 12px; }
         .btn-danger:hover { background: rgba(255, 0, 0, 0.5); color: white; }
-        .table-container { overflow-x: auto; }
+        .btn-warn { background: rgba(255, 170, 0, 0.15); border: 1px solid #ffaa00; color: #ffaa00; padding: 5px 10px; font-size: 11px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .btn-warn:hover { background: rgba(255, 170, 0, 0.4); color: #fff; }
+        .table-container { overflow-x: auto; max-height: 520px; overflow-y: auto; }
         table { width: 100%; border-collapse: collapse; text-align: left; margin-top: 10px; }
-        th, td { padding: 12px; border-bottom: 1px solid rgba(0, 240, 255, 0.2); font-size: 14px; }
-        th { color: #00f0ff; background: rgba(0, 240, 255, 0.05); }
-        .badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; }
+        th, td { padding: 11px 12px; border-bottom: 1px solid rgba(0, 240, 255, 0.18); font-size: 13px; vertical-align: middle; }
+        th { color: #00f0ff; background: #061526; position: sticky; top: 0; z-index: 2; }
+        .badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; display: inline-block; }
         .badge.premium { background: rgba(0, 240, 255, 0.2); border: 1px solid #00f0ff; color: #00f0ff; }
         .badge.free { background: rgba(176, 196, 222, 0.15); border: 1px solid #b0c4de; color: #b0c4de; }
-        #toast { visibility: hidden; min-width: 250px; background-color: #00f0ff; color: #030712; text-align: center; border-radius: 8px; padding: 12px; position: fixed; z-index: 9999; left: 50%; bottom: 30px; transform: translateX(-50%); font-weight: bold; }
+        .count-pill { background: rgba(0, 240, 255, 0.18); border: 1px solid rgba(0, 240, 255, 0.4); color: #00f0ff; font-size: 12px; padding: 2px 10px; border-radius: 20px; }
+        .device-list { display: flex; flex-direction: column; gap: 6px; }
+        .device-chip { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.25); padding: 4px 8px; border-radius: 6px; font-family: monospace; font-size: 12px; color: #e2e8f0; max-width: 290px; }
+        .device-chip .dev-meta { display: flex; flex-direction: column; }
+        .device-chip .dev-date { font-size: 10px; color: #94a3b8; font-family: sans-serif; }
+        .dev-del-btn { background: rgba(255, 68, 68, 0.25); border: 1px solid #ff4444; color: #ff6b6b; border-radius: 4px; padding: 2px 7px; font-size: 11px; font-weight: bold; cursor: pointer; transition: 0.15s; }
+        .dev-del-btn:hover { background: #ff4444; color: #ffffff; }
+        .no-device { color: #64748b; font-style: italic; font-size: 12px; }
+        .search-bar { display: flex; gap: 10px; margin-bottom: 18px; align-items: center; }
+        .sub-tabs { display: flex; gap: 8px; margin-bottom: 15px; }
+        .sub-tab-btn { padding: 8px 16px; border-radius: 8px; border: 1px solid rgba(0, 240, 255, 0.3); background: rgba(3, 15, 30, 0.8); color: #b0c4de; font-size: 13px; font-weight: bold; cursor: pointer; }
+        .sub-tab-btn.active { background: rgba(0, 240, 255, 0.22); border-color: #00f0ff; color: #00f0ff; }
+        #toast { visibility: hidden; min-width: 250px; background-color: #00f0ff; color: #030712; text-align: center; border-radius: 8px; padding: 12px; position: fixed; z-index: 9999; left: 50%; bottom: 30px; transform: translateX(-50%); font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
         #toast.show { visibility: visible; animation: fadeInOut 2.5s; }
         #toast.error { background-color: #ff4444; color: #ffffff; }
         @keyframes fadeInOut { 0% { opacity: 0; bottom: 10px; } 20% { opacity: 1; bottom: 30px; } 80% { opacity: 1; bottom: 30px; } 100% { opacity: 0; bottom: 10px; } }
@@ -75,7 +91,7 @@
         </div>
     </div>
 
-    <!-- TAB 1: TOKENS -->
+    <!-- TAB 1: TOKENS (DIPISAH PREMIUM & FREE + DEVICE ID) -->
     <div id="tokensTab" class="tab-content active">
         <div class="panel">
             <h3>➕ Tambah / Edit Token</h3>
@@ -86,20 +102,66 @@
                     <option value="free">Free</option>
                 </select>
                 <input type="date" id="expiredInput">
+                <input type="number" id="maxDeviceInput" min="1" value="1" placeholder="Max Device" title="Maksimal Perangkat">
                 <button class="btn" onclick="saveToken()">Simpan Token</button>
             </div>
         </div>
-        <div class="panel">
+
+        <!-- FILTER & PENCARIAN CEPAT -->
+        <div class="panel" style="padding: 15px 20px;">
+            <div class="search-bar" style="margin-bottom: 12px;">
+                <input type="text" id="tokenSearchInput" placeholder="🔍 Cari nama token atau Device ID (contoh: GEN_...)..." oninput="filterTokenTables()">
+                <button class="btn btn-danger" style="padding: 11px 15px; white-space: nowrap;" onclick="clearTokenSearch()">Reset Cari</button>
+            </div>
+            <div class="sub-tabs" style="margin-bottom: 0;">
+                <button class="sub-tab-btn active" id="btnViewAll" onclick="setTokenView('all')">📋 Tampilkan Semua</button>
+                <button class="sub-tab-btn" id="btnViewPremium" onclick="setTokenView('premium')">👑 Khusus Premium</button>
+                <button class="sub-tab-btn" id="btnViewFree" onclick="setTokenView('free')">🆓 Khusus Free</button>
+            </div>
+        </div>
+
+        <!-- PANEL TOKEN PREMIUM -->
+        <div id="premiumTokensPanel" class="panel premium-panel">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
-                <h3 style="margin:0;">📋 Daftar Node /tokens/</h3>
-                <button class="btn btn-danger" onclick="cleanupExpiredTokens()">🧹 Hapus Token Expired</button>
+                <h3 style="margin:0;">👑 Daftar Token PREMIUM <span class="count-pill" id="premiumCountBadge">0</span></h3>
+                <button class="btn btn-danger" onclick="cleanupExpiredTokens('premium')">🧹 Hapus Premium Expired</button>
             </div>
             <div class="table-container">
                 <table>
                     <thead>
-                        <tr><th>Token</th><th>Status</th><th>Expired</th><th style="text-align: center;">Aksi</th></tr>
+                        <tr>
+                            <th>Token</th>
+                            <th>Expired</th>
+                            <th>Device ID Terdaftar (Klik ✕ Hapus)</th>
+                            <th style="text-align: center;">Aksi Token</th>
+                        </tr>
                     </thead>
-                    <tbody id="tokenTableBody"><tr><td colspan="4" style="text-align: center;">Memuat data...</td></tr></tbody>
+                    <tbody id="premiumTokenTableBody">
+                        <tr><td colspan="4" style="text-align: center;">Memuat data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- PANEL TOKEN FREE -->
+        <div id="freeTokensPanel" class="panel free-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
+                <h3 style="margin:0; color: #b0c4de;">🆓 Daftar Token FREE <span class="count-pill" id="freeCountBadge">0</span></h3>
+                <button class="btn btn-danger" onclick="cleanupExpiredTokens('free')">🧹 Hapus Free Expired</button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Token</th>
+                            <th>Expired</th>
+                            <th>Device ID Terdaftar (Klik ✕ Hapus)</th>
+                            <th style="text-align: center;">Aksi Token</th>
+                        </tr>
+                    </thead>
+                    <tbody id="freeTokenTableBody">
+                        <tr><td colspan="4" style="text-align: center;">Memuat data...</td></tr>
+                    </tbody>
                 </table>
             </div>
         </div>
@@ -109,7 +171,7 @@
     <div id="buyersTab" class="tab-content">
         <div class="panel">
             <h3>➕ Tambah / Edit Pembeli Manual</h3>
-            <div class="form-grid">
+            <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr auto;">
                 <input type="text" id="buyerNameInput" placeholder="Nama Pembeli (Saweria)">
                 <input type="text" id="buyerTokenInput" placeholder="Token Khusus Pembeli">
                 <input type="date" id="buyerExpiredInput">
@@ -124,9 +186,9 @@
             <div class="table-container">
                 <table>
                     <thead>
-                        <tr><th>Nama Pembeli</th><th>Token Dipakai</th><th>Status</th><th>Expired</th><th style="text-align: center;">Aksi</th></tr>
+                        <tr><th>Nama Pembeli</th><th>Token Dipakai</th><th>Device ID</th><th>Status</th><th>Expired</th><th style="text-align: center;">Aksi</th></tr>
                     </thead>
-                    <tbody id="buyerTableBody"><tr><td colspan="5" style="text-align: center;">Memuat data...</td></tr></tbody>
+                    <tbody id="buyerTableBody"><tr><td colspan="6" style="text-align: center;">Memuat data...</td></tr></tbody>
                 </table>
             </div>
         </div>
@@ -135,16 +197,16 @@
     <!-- TAB 3: CLAIMS -->
     <div id="claimsTab" class="tab-content">
         <div class="panel">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <h3 style="margin:0;">📱 Daftar Node /free_claims/</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
+                <h3 style="margin:0;">📱 Daftar Riwayat Klaim Device (/devices/ & /free_claims/)</h3>
                 <button class="btn btn-danger" onclick="clearAllClaims()">Reset Semua Klaim Device</button>
             </div>
             <div class="table-container">
                 <table>
                     <thead>
-                        <tr><th>Device ID</th><th>Token</th><th>Terakhir Klaim</th><th>Expired</th><th style="text-align: center;">Aksi</th></tr>
+                        <tr><th>Device ID</th><th>Token Terakhir</th><th>Terakhir Klaim</th><th style="text-align: center;">Aksi</th></tr>
                     </thead>
-                    <tbody id="claimsTableBody"><tr><td colspan="5" style="text-align: center;">Memuat data...</td></tr></tbody>
+                    <tbody id="claimsTableBody"><tr><td colspan="4" style="text-align: center;">Memuat data...</td></tr></tbody>
                 </table>
             </div>
         </div>
@@ -228,8 +290,10 @@
 
 <script>
     const DB_BASE_URL = "https://keypengguna-default-rtdb.asia-southeast1.firebasedatabase.app";
+    let cachedTokens = {};
     let cachedUIConfig = {};
     let cachedVersionInfo = {};
+    let currentTokenView = 'all';
 
     function showToast(msg, isError = false) {
         const t = document.getElementById("toast");
@@ -238,7 +302,6 @@
         setTimeout(() => { t.className = ""; }, 3000);
     }
 
-    // Helper request Firebase yang aman dari blokir CORS Android & Cache
     async function firebaseRequest(path, method = 'GET', bodyData = null) {
         const cleanPath = path.startsWith('/') ? path : `/${path}`;
         const cacheBuster = method === 'GET' ? `?t=${Date.now()}` : '';
@@ -251,7 +314,6 @@
             }
         };
 
-        // Gunakan X-HTTP-Method-Override untuk PUT/PATCH/DELETE agar lolos preflight CORS di HP
         if (method !== 'GET') {
             options.headers['X-HTTP-Method-Override'] = method;
         }
@@ -308,15 +370,106 @@
         document.getElementById(tabId).classList.add('active');
     }
 
+    function setTokenView(view) {
+        currentTokenView = view;
+        document.getElementById('btnViewAll').classList.toggle('active', view === 'all');
+        document.getElementById('btnViewPremium').classList.toggle('active', view === 'premium');
+        document.getElementById('btnViewFree').classList.toggle('active', view === 'free');
+
+        document.getElementById('premiumTokensPanel').style.display = (view === 'all' || view === 'premium') ? 'block' : 'none';
+        document.getElementById('freeTokensPanel').style.display = (view === 'all' || view === 'free') ? 'block' : 'none';
+    }
+
+    function clearTokenSearch() {
+        document.getElementById("tokenSearchInput").value = "";
+        filterTokenTables();
+    }
+
+    function filterTokenTables() {
+        renderTokens(cachedTokens);
+    }
+
+    // Ekstrak semua Device ID dari berbagai struktur node Firebase pada sebuah token
+    function extractTokenDevices(tokenKey, item) {
+        const list = [];
+        if (!item || typeof item !== 'object') return list;
+
+        // 1. Jika ada field langsung: deviceId: "GEN_..."
+        if (item.deviceId) {
+            list.push({
+                deviceId: item.deviceId,
+                claimedAt: item.claimedAt || '',
+                deletePath: `tokens/${encodeURIComponent(tokenKey)}/deviceId`
+            });
+        }
+
+        // 2. Jika ada object item.devices
+        if (item.devices && typeof item.devices === 'object') {
+            Object.entries(item.devices).forEach(([k, val]) => {
+                if (val === true) {
+                    // Format Lua PATCH: devices: { "GEN_XXX": true }
+                    list.push({
+                        deviceId: k,
+                        claimedAt: '',
+                        deletePath: `tokens/${encodeURIComponent(tokenKey)}/devices/${encodeURIComponent(k)}`
+                    });
+                } else if (val && typeof val === 'object') {
+                    // Format Push Key di dalam devices: devices: { "-P8xxx": { "GEN_XXX": true } }
+                    Object.entries(val).forEach(([innerKey, innerVal]) => {
+                        if (innerVal === true) {
+                            list.push({
+                                deviceId: innerKey,
+                                claimedAt: '',
+                                deletePath: `tokens/${encodeURIComponent(tokenKey)}/devices/${encodeURIComponent(k)}`
+                            });
+                        } else if (innerKey === 'deviceId') {
+                            list.push({
+                                deviceId: innerVal,
+                                claimedAt: val.claimedAt || '',
+                                deletePath: `tokens/${encodeURIComponent(tokenKey)}/devices/${encodeURIComponent(k)}`
+                            });
+                        }
+                    });
+                }
+            });
+        }
+
+        // 3. Jika ada push key langsung di bawah token: "-P8xxx": { deviceId: "GEN_XXX", claimedAt: "..." }
+        Object.entries(item).forEach(([k, val]) => {
+            if (k === 'expired' || k === 'status' || k === 'devices' || k === 'deviceId' || k === 'maxDevice') return;
+            if (val && typeof val === 'object' && val.deviceId) {
+                list.push({
+                    deviceId: val.deviceId,
+                    claimedAt: val.claimedAt || '',
+                    deletePath: `tokens/${encodeURIComponent(tokenKey)}/${encodeURIComponent(k)}`
+                });
+            }
+        });
+
+        return list;
+    }
+
+    function getTokenMaxDevice(item) {
+        if (!item || typeof item !== 'object') return 1;
+        if (item.maxDevice) return Number(item.maxDevice);
+        for (const [k, val] of Object.entries(item)) {
+            if (val && typeof val === 'object' && val.maxDevice) {
+                return Number(val.maxDevice);
+            }
+        }
+        return 1;
+    }
+
     async function loadAllData() {
         try {
             const data = (await firebaseRequest('/.json')) || {};
             document.getElementById("connectionStatus").textContent = "● Terhubung ke Firebase";
             document.getElementById("connectionStatus").style.color = "#25D366";
 
-            renderTokens(data.tokens || {});
+            cachedTokens = data.tokens || {};
+            renderTokens(cachedTokens);
             renderBuyers(data.buyers || {});
-            renderClaims(data.free_claims || {});
+            renderClaims(data.devices || {}, data.free_claims || {});
             renderChats(data.chats || {});
             
             cachedUIConfig = data.ui_config || {};
@@ -329,43 +482,158 @@
     }
 
     function renderTokens(tokens) {
-        const tbody = document.getElementById("tokenTableBody");
-        tbody.innerHTML = "";
-        const keys = Object.keys(tokens);
-        if (keys.length === 0) { tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">Tidak ada token.</td></tr>`; return; }
-        
+        const premBody = document.getElementById("premiumTokenTableBody");
+        const freeBody = document.getElementById("freeTokenTableBody");
+        premBody.innerHTML = "";
+        freeBody.innerHTML = "";
+
+        const keyword = (document.getElementById("tokenSearchInput")?.value || "").trim().toLowerCase();
         const today = new Date().toISOString().split('T')[0];
-        keys.forEach(k => {
+
+        let premCount = 0;
+        let freeCount = 0;
+
+        Object.keys(tokens).sort().forEach(k => {
             const item = tokens[k];
-            const statusText = (item.status || 'free').toUpperCase();
+            const status = (item.status || 'free').toLowerCase();
+            const isPremium = status === 'premium';
+            const devices = extractTokenDevices(k, item);
+            const maxDev = getTokenMaxDevice(item);
+
+            // Filter pencarian berdasarkan nama token atau deviceId
+            if (keyword) {
+                const matchToken = k.toLowerCase().includes(keyword);
+                const matchDevice = devices.some(d => d.deviceId.toLowerCase().includes(keyword));
+                if (!matchToken && !matchDevice) return;
+            }
+
             const isExpired = item.expired && item.expired < today;
-            const expiredDisplay = isExpired ? `<span style="color:#ff4444; font-weight:bold;">${item.expired} (Expired)</span>` : (item.expired || '-');
-            tbody.innerHTML += `<tr><td style="font-weight:bold; color:#00f0ff;">${k}</td><td><span class="badge ${item.status || 'free'}">${statusText}</span></td><td>${expiredDisplay}</td><td style="text-align:center;"><button class="btn btn-danger" onclick="deleteNode('tokens/${k}')">Hapus</button></td></tr>`;
+            const expiredDisplay = isExpired
+                ? `<span style="color:#ff4444; font-weight:bold;">${item.expired} (Expired)</span>`
+                : (item.expired || '-');
+
+            let deviceHtml = '';
+            if (devices.length === 0) {
+                deviceHtml = `<span class="no-device">Belum terikat device (0/${maxDev})</span>`;
+            } else {
+                deviceHtml = `<div class="device-list">`;
+                devices.forEach(dev => {
+                    const dateSub = dev.claimedAt ? `<span class="dev-date">Klaim: ${dev.claimedAt}</span>` : '';
+                    deviceHtml += `
+                        <div class="device-chip">
+                            <div class="dev-meta">
+                                <span>📱 ${dev.deviceId}</span>
+                                ${dateSub}
+                            </div>
+                            <button class="dev-del-btn" title="Hapus Device ID ini dari token" onclick="deleteTokenDevice('${k}', '${dev.deviceId}', '${dev.deletePath}', '${status}')">✕</button>
+                        </div>
+                    `;
+                });
+                if (devices.length > 1) {
+                    deviceHtml += `<button class="btn-warn" style="width:fit-content; margin-top:2px;" onclick="resetAllTokenDevices('${k}')">🧹 Hapus Semua Device (${devices.length})</button>`;
+                }
+                deviceHtml += `</div>`;
+            }
+
+            const maxBadge = maxDev > 1 ? ` <span class="badge premium" style="font-size:10px;">Max ${maxDev}</span>` : '';
+            const rowHtml = `
+                <tr>
+                    <td style="font-weight:bold; color:${isPremium ? '#00f0ff' : '#e2e8f0'};">${k}${maxBadge}</td>
+                    <td>${expiredDisplay}</td>
+                    <td>${deviceHtml}</td>
+                    <td style="text-align:center;">
+                        <button class="btn btn-danger" onclick="deleteNode('tokens/${encodeURIComponent(k)}')">Hapus</button>
+                    </td>
+                </tr>
+            `;
+
+            if (isPremium) {
+                premBody.innerHTML += rowHtml;
+                premCount++;
+            } else {
+                freeBody.innerHTML += rowHtml;
+                freeCount++;
+            }
         });
+
+        document.getElementById("premiumCountBadge").textContent = premCount;
+        document.getElementById("freeCountBadge").textContent = freeCount;
+
+        if (premCount === 0) {
+            premBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#94a3b8;">Tidak ada token Premium ditemukan.</td></tr>`;
+        }
+        if (freeCount === 0) {
+            freeBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#94a3b8;">Tidak ada token Free ditemukan.</td></tr>`;
+        }
+    }
+
+    async function deleteTokenDevice(tokenKey, deviceId, deletePath, status) {
+        if (!confirm(`Hapus Device ID "${deviceId}" dari token "${tokenKey}"?`)) return;
+        try {
+            await firebaseRequest(`/${deletePath}.json`, 'DELETE');
+
+            // Jika token free, tawarkan sekalian hapus riwayat cooldown di /devices/<deviceId>
+            if (status === 'free') {
+                const clearCooldown = confirm(`Device ID dihapus dari token.
+Apakah sekalian reset riwayat klaim 30 hari di /devices/${deviceId} agar HP ini bisa klaim Free lagi?`);
+                if (clearCooldown) {
+                    await firebaseRequest(`/devices/${encodeURIComponent(deviceId)}.json`, 'DELETE');
+                }
+            }
+
+            showToast(`Device ${deviceId} berhasil dihapus!`);
+            await loadAllData();
+        } catch (e) {
+            alert(`Gagal menghapus Device ID: ${e.message}`);
+        }
+    }
+
+    async function resetAllTokenDevices(tokenKey) {
+        if (!confirm(`Hapus SEMUA Device ID yang menempel pada token "${tokenKey}"?`)) return;
+        try {
+            const item = cachedTokens[tokenKey];
+            if (!item) return;
+
+            const devices = extractTokenDevices(tokenKey, item);
+            for (const dev of devices) {
+                await firebaseRequest(`/${dev.deletePath}.json`, 'DELETE');
+            }
+            await firebaseRequest(`/tokens/${encodeURIComponent(tokenKey)}/devices.json`, 'DELETE');
+
+            showToast(`Semua device pada ${tokenKey} berhasil direset!`);
+            await loadAllData();
+        } catch (e) {
+            alert(`Gagal mereset device token: ${e.message}`);
+        }
     }
 
     async function saveToken() {
         const name = document.getElementById("tokenInput").value.trim();
         const status = document.getElementById("statusInput").value;
         const expired = document.getElementById("expiredInput").value;
-        if (!name || !expired) return alert("Isi semua form token!");
+        const maxDevice = parseInt(document.getElementById("maxDeviceInput").value, 10) || 1;
+
+        if (!name || !expired) return alert("Isi nama token dan tanggal expired!");
 
         if (/[.#$\[\]\/]/.test(name)) {
             return alert("Nama token tidak boleh mengandung karakter . # $ [ ] atau /");
         }
 
         try {
-            await firebaseRequest(`/tokens/${encodeURIComponent(name)}.json`, 'PUT', { status, expired });
+            const payload = { status, expired, maxDevice };
+            await firebaseRequest(`/tokens/${encodeURIComponent(name)}.json`, 'PATCH', payload);
             showToast("Token berhasil disimpan ke Firebase!");
             document.getElementById("tokenInput").value = "";
+            document.getElementById("maxDeviceInput").value = "1";
             await loadAllData();
         } catch (e) {
             alert(`Gagal menyimpan token: ${e.message}`);
         }
     }
 
-    async function cleanupExpiredTokens() {
-        if (!confirm("Hapus SEMUA token yang tanggal expirednya sudah lewat dari hari ini?")) return;
+    async function cleanupExpiredTokens(targetStatus = 'all') {
+        const label = targetStatus === 'premium' ? 'PREMIUM' : (targetStatus === 'free' ? 'FREE' : 'SEMUA');
+        if (!confirm(`Hapus semua token ${label} yang tanggal expired-nya sudah lewat hari ini?`)) return;
         try {
             const tokens = await firebaseRequest('/tokens.json');
             if (!tokens) { showToast("Tidak ada token."); return; }
@@ -374,13 +642,16 @@
             let deletedCount = 0;
 
             for (const [key, item] of Object.entries(tokens)) {
+                const itemStatus = (item.status || 'free').toLowerCase();
+                if (targetStatus !== 'all' && itemStatus !== targetStatus) continue;
+
                 if (item.expired && item.expired < today) {
                     await firebaseRequest(`/tokens/${encodeURIComponent(key)}.json`, 'DELETE');
                     deletedCount++;
                 }
             }
 
-            showToast(`Berhasil membersihkan ${deletedCount} token expired!`);
+            showToast(`Berhasil membersihkan ${deletedCount} token ${label} expired!`);
             await loadAllData();
         } catch (e) {
             alert(`Gagal membersihkan token expired: ${e.message}`);
@@ -391,14 +662,22 @@
         const tbody = document.getElementById("buyerTableBody");
         tbody.innerHTML = "";
         const keys = Object.keys(buyers);
-        if (keys.length === 0) { tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Tidak ada pembeli.</td></tr>`; return; }
+        if (keys.length === 0) { tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Tidak ada pembeli.</td></tr>`; return; }
         
         const today = new Date().toISOString().split('T')[0];
         keys.forEach(k => {
             const item = buyers[k];
             const isExpired = item.expired && item.expired < today;
             const expiredDisplay = isExpired ? `<span style="color:#ff4444; font-weight:bold;">${item.expired} (Expired)</span>` : (item.expired || '-');
-            tbody.innerHTML += `<tr><td style="font-weight:bold; color:#00f0ff;">${k}</td><td>${item.token || '-'}</td><td><span class="badge ${item.status || 'premium'}">${(item.status || 'PREMIUM').toUpperCase()}</span></td><td>${expiredDisplay}</td><td style="text-align:center;"><button class="btn btn-danger" onclick="deleteNode('buyers/${k}')">Hapus</button></td></tr>`;
+            const devText = item.deviceId ? `<span style="font-family:monospace; font-size:11px; color:#cbd5e1;">${item.deviceId}</span>` : '<span class="no-device">-</span>';
+            tbody.innerHTML += `<tr>
+                <td style="font-weight:bold; color:#00f0ff;">${k}</td>
+                <td>${item.token || '-'}</td>
+                <td>${devText}</td>
+                <td><span class="badge ${item.status || 'premium'}">${(item.status || 'PREMIUM').toUpperCase()}</span></td>
+                <td>${expiredDisplay}</td>
+                <td style="text-align:center;"><button class="btn btn-danger" onclick="deleteNode('buyers/${encodeURIComponent(k)}')">Hapus</button></td>
+            </tr>`;
         });
     }
 
@@ -414,7 +693,7 @@
 
         try {
             await firebaseRequest(`/buyers/${encodeURIComponent(name)}.json`, 'PUT', { token, status: "premium", expired });
-            await firebaseRequest(`/tokens/${encodeURIComponent(token)}.json`, 'PUT', { status: "premium", expired });
+            await firebaseRequest(`/tokens/${encodeURIComponent(token)}.json`, 'PATCH', { status: "premium", expired, maxDevice: 1 });
             showToast("Buyer & Token berhasil disimpan ke Firebase!");
             document.getElementById("buyerNameInput").value = "";
             document.getElementById("buyerTokenInput").value = "";
@@ -447,20 +726,64 @@
         }
     }
 
-    function renderClaims(claims) {
+    function renderClaims(devicesNode, freeClaimsNode) {
         const tbody = document.getElementById("claimsTableBody");
         tbody.innerHTML = "";
-        const keys = Object.keys(claims);
-        if (keys.length === 0) { tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Tidak ada riwayat klaim device.</td></tr>`; return; }
-        keys.forEach(k => {
-            const item = claims[k];
-            tbody.innerHTML += `<tr><td style="font-size:11px; color:#b0c4de;">${k}</td><td style="color:#00f0ff; font-weight:bold;">${item.token || '-'}</td><td style="font-size:12px;">${item.last_claimed ? new Date(item.last_claimed).toLocaleString('id-ID') : '-'}</td><td>${item.expired || '-'}</td><td style="text-align:center;"><button class="btn btn-danger" onclick="deleteNode('free_claims/${k}')">Reset Device</button></td></tr>`;
+        const rows = [];
+
+        // Baca dari node /devices/ (dipakai oleh script Lua & web klaim)
+        Object.entries(devicesNode || {}).forEach(([devId, val]) => {
+            if (!val || typeof val !== 'object') return;
+            if (val.lastFreeClaim || val.lastToken || val.lasttoken || val.lastKEY) {
+                rows.push({
+                    deviceId: devId,
+                    token: val.lastToken || val.lasttoken || val.lastKEY || '-',
+                    claimedAt: val.lastFreeClaim || '-',
+                    deletePath: `devices/${encodeURIComponent(devId)}`
+                });
+            } else {
+                Object.entries(val).forEach(([pushKey, sub]) => {
+                    if (sub && typeof sub === 'object') {
+                        rows.push({
+                            deviceId: devId,
+                            token: sub.lastToken || sub.lasttoken || sub.lastKEY || '-',
+                            claimedAt: sub.lastFreeClaim || '-',
+                            deletePath: `devices/${encodeURIComponent(devId)}`
+                        });
+                    }
+                });
+            }
+        });
+
+        // Baca juga jika ada data di /free_claims/
+        Object.entries(freeClaimsNode || {}).forEach(([devId, item]) => {
+            rows.push({
+                deviceId: devId,
+                token: item.token || '-',
+                claimedAt: item.last_claimed ? new Date(item.last_claimed).toLocaleString('id-ID') : '-',
+                deletePath: `free_claims/${encodeURIComponent(devId)}`
+            });
+        });
+
+        if (rows.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">Tidak ada riwayat klaim device.</td></tr>`;
+            return;
+        }
+
+        rows.forEach(r => {
+            tbody.innerHTML += `<tr>
+                <td style="font-family:monospace; font-size:12px; color:#e2e8f0;">${r.deviceId}</td>
+                <td style="color:#00f0ff; font-weight:bold;">${r.token}</td>
+                <td style="font-size:12px;">${r.claimedAt}</td>
+                <td style="text-align:center;"><button class="btn btn-danger" onclick="deleteNode('${r.deletePath}')">Reset Device</button></td>
+            </tr>`;
         });
     }
 
     async function clearAllClaims() {
-        if (!confirm("Hapus SEMUA riwayat klaim device?")) return;
+        if (!confirm("Hapus SEMUA riwayat klaim device di /devices/ dan /free_claims/?")) return;
         try {
+            await firebaseRequest('/devices.json', 'DELETE');
             await firebaseRequest('/free_claims.json', 'DELETE');
             showToast("Semua data klaim berhasil direset!");
             await loadAllData();
@@ -476,7 +799,7 @@
         if (keys.length === 0) { tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">Tidak ada komentar tersimpan.</td></tr>`; return; }
         keys.forEach(k => {
             const item = chats[k];
-            tbody.innerHTML += `<tr><td style="font-weight:bold; color:#00f0ff;">👤 ${item.name}</td><td>${item.message}</td><td style="font-size:11px; color:#b0c4de;">${item.time}</td><td style="text-align:center;"><button class="btn btn-danger" onclick="deleteNode('chats/${k}')">Hapus</button></td></tr>`;
+            tbody.innerHTML += `<tr><td style="font-weight:bold; color:#00f0ff;">👤 ${item.name}</td><td>${item.message}</td><td style="font-size:11px; color:#b0c4de;">${item.time}</td><td style="text-align:center;"><button class="btn btn-danger" onclick="deleteNode('chats/${encodeURIComponent(k)}')">Hapus</button></td></tr>`;
         });
     }
 
@@ -492,7 +815,7 @@
     }
 
     async function deleteNode(path) {
-        if (!confirm(`Hapus data "${path}" dari Firebase?`)) return;
+        if (!confirm(`Hapus data "${decodeURIComponent(path)}" dari Firebase?`)) return;
         try {
             await firebaseRequest(`/${path}.json`, 'DELETE');
             showToast("Data terhapus dari Firebase!");
