@@ -8,7 +8,7 @@
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background: #030712; color: #ffffff; min-height: 100vh; padding: 20px; }
-        .container { max-width: 1150px; margin: 0 auto; }
+        .container { max-width: 1100px; margin: 0 auto; }
         .header { background: rgba(3, 15, 30, 0.9); backdrop-filter: blur(10px); border: 1px solid rgba(0, 240, 255, 0.3); padding: 20px; border-radius: 15px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; box-shadow: 0 5px 20px rgba(0, 240, 255, 0.15); }
         .logo { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: bold; color: #00f0ff; text-shadow: 0 0 10px rgba(0, 240, 255, 0.5); }
         .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
@@ -16,25 +16,74 @@
         .tab-btn.active, .tab-btn:hover { background: rgba(0, 240, 255, 0.2); border-color: #00f0ff; color: #00f0ff; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
-        .panel { background: rgba(3, 15, 30, 0.85); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 15px; padding: 20px; margin-bottom: 20px; transition: box-shadow 0.3s; }
-        .panel.highlight-panel { box-shadow: 0 0 20px rgba(0, 240, 255, 0.45); border-color: #00f0ff; }
+        .panel { background: rgba(3, 15, 30, 0.85); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 15px; padding: 20px; margin-bottom: 20px; }
         .panel.premium-panel { border-color: rgba(0, 240, 255, 0.5); box-shadow: 0 4px 18px rgba(0, 240, 255, 0.08); }
         .panel.free-panel { border-color: rgba(176, 196, 222, 0.35); }
         .panel h3 { color: #00f0ff; margin-bottom: 15px; font-size: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .form-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 0.8fr auto; gap: 12px; align-items: end; }
-        .field-group { display: flex; flex-direction: column; gap: 5px; }
-        .field-label { font-size: 11px; color: #94a3b8; font-weight: 600; }
+        .form-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 0.8fr auto; gap: 12px; }
         .config-grid { display: grid; grid-template-columns: 80px 1fr 2fr 100px; gap: 10px; align-items: center; margin-bottom: 10px; }
         @media(max-width: 768px) { 
             .form-grid { grid-template-columns: 1fr; } 
             .config-grid { grid-template-columns: 1fr; gap: 5px; background: rgba(0,240,255,0.03); padding: 10px; border-radius: 8px; margin-bottom: 15px; }
         }
-        input, select, textarea { width: 100%; padding: 12px; background: rgba(3, 7, 18, 0.9); border: 1px solid rgba(0, 240, 255, 0.4); border-radius: 8px; color: white; font-size: 14px; outline: none; }
-        input:focus, select:focus, textarea:focus { border-color: #00f0ff; box-shadow: 0 0 8px rgba(0, 240, 255, 0.4); }
+        input:not([type="checkbox"]), select, textarea { width: 100%; padding: 12px; background: rgba(3, 7, 18, 0.9); border: 1px solid rgba(0, 240, 255, 0.4); border-radius: 8px; color: white; font-size: 14px; outline: none; }
+        input:not([type="checkbox"]):focus, select:focus, textarea:focus { border-color: #00f0ff; box-shadow: 0 0 8px rgba(0, 240, 255, 0.4); }
+        
+        /* Checkbox Multi-Pilih */
+        input[type="checkbox"].row-check {
+            width: 18px;
+            height: 18px;
+            accent-color: #ff4444;
+            cursor: pointer;
+            vertical-align: middle;
+        }
+        tr.selected-row {
+            background: rgba(255, 68, 68, 0.14) !important;
+        }
+        .bulk-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .btn-bulk-select {
+            background: rgba(0, 240, 255, 0.12);
+            border: 1px solid rgba(0, 240, 255, 0.45);
+            color: #00f0ff;
+            padding: 6px 10px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-bulk-select:hover {
+            background: rgba(0, 240, 255, 0.3);
+            color: #fff;
+        }
+        .btn-bulk-delete {
+            background: rgba(255, 68, 68, 0.85);
+            border: 1px solid #ff4444;
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-bulk-delete:disabled {
+            background: rgba(255, 68, 68, 0.12);
+            border-color: rgba(255, 68, 68, 0.3);
+            color: rgba(255, 107, 107, 0.5);
+            cursor: not-allowed;
+        }
+
         .btn { background: rgba(0, 240, 255, 0.2); border: 1px solid #00f0ff; color: white; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
         .btn:hover { background: rgba(0, 240, 255, 0.5); }
-        .btn-edit { background: rgba(0, 240, 255, 0.15); border: 1px solid #00f0ff; color: #00f0ff; padding: 6px 10px; font-size: 12px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; }
-        .btn-edit:hover { background: rgba(0, 240, 255, 0.45); color: #ffffff; }
         .btn-danger { background: rgba(255, 0, 0, 0.2); border-color: #ff4444; color: #ff4444; padding: 6px 12px; font-size: 12px; }
         .btn-danger:hover { background: rgba(255, 0, 0, 0.5); color: white; }
         .btn-warn { background: rgba(255, 170, 0, 0.15); border: 1px solid #ffaa00; color: #ffaa00; padding: 5px 10px; font-size: 11px; border-radius: 6px; cursor: pointer; font-weight: bold; }
@@ -42,16 +91,11 @@
         .table-container { overflow-x: auto; max-height: 520px; overflow-y: auto; }
         table { width: 100%; border-collapse: collapse; text-align: left; margin-top: 10px; }
         th, td { padding: 11px 12px; border-bottom: 1px solid rgba(0, 240, 255, 0.18); font-size: 13px; vertical-align: middle; }
-        th { color: #00f0ff; background: #061526; position: sticky; top: 0; z-index: 2; white-space: nowrap; }
+        th { color: #00f0ff; background: #061526; position: sticky; top: 0; z-index: 2; }
         .badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; display: inline-block; }
         .badge.premium { background: rgba(0, 240, 255, 0.2); border: 1px solid #00f0ff; color: #00f0ff; }
         .badge.free { background: rgba(176, 196, 222, 0.15); border: 1px solid #b0c4de; color: #b0c4de; }
         .count-pill { background: rgba(0, 240, 255, 0.18); border: 1px solid rgba(0, 240, 255, 0.4); color: #00f0ff; font-size: 12px; padding: 2px 10px; border-radius: 20px; }
-        .max-dev-editor { display: inline-flex; align-items: center; gap: 5px; }
-        .max-dev-input { width: 58px !important; padding: 6px 6px !important; text-align: center; font-weight: bold; color: #00f0ff; background: rgba(3, 7, 18, 0.95); border: 1px solid rgba(0, 240, 255, 0.45); border-radius: 6px; font-size: 13px; }
-        .btn-save-mini { background: rgba(0, 240, 255, 0.2); border: 1px solid #00f0ff; color: #00f0ff; padding: 6px 9px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold; transition: 0.15s; }
-        .btn-save-mini:hover { background: #00f0ff; color: #030712; }
-        .action-group { display: inline-flex; align-items: center; gap: 6px; justify-content: center; }
         .device-list { display: flex; flex-direction: column; gap: 6px; }
         .device-chip { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.25); padding: 4px 8px; border-radius: 6px; font-family: monospace; font-size: 12px; color: #e2e8f0; max-width: 290px; }
         .device-chip .dev-meta { display: flex; flex-direction: column; }
@@ -101,30 +145,18 @@
         </div>
     </div>
 
-    <!-- TAB 1: TOKENS (DIPISAH PREMIUM & FREE + EDIT MAX DEV + DEVICE ID) -->
+    <!-- TAB 1: TOKENS (DIPISAH PREMIUM & FREE + DEVICE ID + MULTI PILIH HAPUS) -->
     <div id="tokensTab" class="tab-content active">
-        <div class="panel" id="tokenFormPanel">
+        <div class="panel">
             <h3>➕ Tambah / Edit Token</h3>
             <div class="form-grid">
-                <div class="field-group">
-                    <label class="field-label" for="tokenInput">Nama Token</label>
-                    <input type="text" id="tokenInput" placeholder="Contoh: ZEE_P04X">
-                </div>
-                <div class="field-group">
-                    <label class="field-label" for="statusInput">Tipe Token</label>
-                    <select id="statusInput">
-                        <option value="premium">Premium</option>
-                        <option value="free">Free</option>
-                    </select>
-                </div>
-                <div class="field-group">
-                    <label class="field-label" for="expiredInput">Tanggal Expired</label>
-                    <input type="date" id="expiredInput">
-                </div>
-                <div class="field-group">
-                    <label class="field-label" for="maxDeviceInput">Max Device</label>
-                    <input type="number" id="maxDeviceInput" min="1" max="999" value="1" placeholder="1">
-                </div>
+                <input type="text" id="tokenInput" placeholder="Nama Token (Contoh: ZEE_P04X)">
+                <select id="statusInput">
+                    <option value="premium">Premium</option>
+                    <option value="free">Free</option>
+                </select>
+                <input type="date" id="expiredInput">
+                <input type="number" id="maxDeviceInput" min="1" value="1" placeholder="Max Device" title="Maksimal Perangkat">
                 <button class="btn" onclick="saveToken()">Simpan Token</button>
             </div>
         </div>
@@ -146,15 +178,23 @@
         <div id="premiumTokensPanel" class="panel premium-panel">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
                 <h3 style="margin:0;">👑 Daftar Token PREMIUM <span class="count-pill" id="premiumCountBadge">0</span></h3>
-                <button class="btn btn-danger" onclick="cleanupExpiredTokens('premium')">🧹 Hapus Premium Expired</button>
+                <div class="bulk-actions">
+                    <button class="btn-bulk-select" onclick="selectBatchRows('premium', 10)">☑️ Pilih 10</button>
+                    <button class="btn-bulk-select" onclick="selectBatchRows('premium', 20)">☑️ Pilih 20</button>
+                    <button class="btn-bulk-select" id="btnClearSelPremium" style="display:none;" onclick="clearBatchSelection('premium')">✖️ Batal</button>
+                    <button class="btn-bulk-delete" id="btnBulkDelPremium" disabled onclick="deleteSelectedTokens('premium')">🗑️ Hapus Terpilih (0)</button>
+                    <button class="btn btn-danger" onclick="cleanupExpiredTokens('premium')">🧹 Hapus Premium Expired</button>
+                </div>
             </div>
             <div class="table-container">
                 <table>
                     <thead>
                         <tr>
+                            <th style="width: 38px; text-align: center;">
+                                <input type="checkbox" id="selectAllPremium" class="row-check" title="Pilih Semua Premium" onchange="toggleSelectAll('premium', this.checked)">
+                            </th>
                             <th>Token</th>
                             <th>Expired</th>
-                            <th>Max Dev</th>
                             <th>Device ID Terdaftar (Klik ✕ Hapus)</th>
                             <th style="text-align: center;">Aksi Token</th>
                         </tr>
@@ -170,15 +210,23 @@
         <div id="freeTokensPanel" class="panel free-panel">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
                 <h3 style="margin:0; color: #b0c4de;">🆓 Daftar Token FREE <span class="count-pill" id="freeCountBadge">0</span></h3>
-                <button class="btn btn-danger" onclick="cleanupExpiredTokens('free')">🧹 Hapus Free Expired</button>
+                <div class="bulk-actions">
+                    <button class="btn-bulk-select" onclick="selectBatchRows('free', 10)">☑️ Pilih 10</button>
+                    <button class="btn-bulk-select" onclick="selectBatchRows('free', 20)">☑️ Pilih 20</button>
+                    <button class="btn-bulk-select" id="btnClearSelFree" style="display:none;" onclick="clearBatchSelection('free')">✖️ Batal</button>
+                    <button class="btn-bulk-delete" id="btnBulkDelFree" disabled onclick="deleteSelectedTokens('free')">🗑️ Hapus Terpilih (0)</button>
+                    <button class="btn btn-danger" onclick="cleanupExpiredTokens('free')">🧹 Hapus Free Expired</button>
+                </div>
             </div>
             <div class="table-container">
                 <table>
                     <thead>
                         <tr>
+                            <th style="width: 38px; text-align: center;">
+                                <input type="checkbox" id="selectAllFree" class="row-check" title="Pilih Semua Free" onchange="toggleSelectAll('free', this.checked)">
+                            </th>
                             <th>Token</th>
                             <th>Expired</th>
-                            <th>Max Dev</th>
                             <th>Device ID Terdaftar (Klik ✕ Hapus)</th>
                             <th style="text-align: center;">Aksi Token</th>
                         </tr>
@@ -205,14 +253,25 @@
         <div class="panel">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
                 <h3 style="margin:0;">🛒 Daftar Node /buyers/</h3>
-                <button class="btn btn-danger" onclick="cleanupExpiredBuyers()">🧹 Hapus Buyer Expired</button>
+                <div class="bulk-actions">
+                    <button class="btn-bulk-select" onclick="selectBatchRows('buyers', 10)">☑️ Pilih 10</button>
+                    <button class="btn-bulk-select" onclick="selectBatchRows('buyers', 20)">☑️ Pilih 20</button>
+                    <button class="btn-bulk-select" id="btnClearSelBuyers" style="display:none;" onclick="clearBatchSelection('buyers')">✖️ Batal</button>
+                    <button class="btn-bulk-delete" id="btnBulkDelBuyers" disabled onclick="deleteSelectedGeneric('buyers')">🗑️ Hapus Terpilih (0)</button>
+                    <button class="btn btn-danger" onclick="cleanupExpiredBuyers()">🧹 Hapus Buyer Expired</button>
+                </div>
             </div>
             <div class="table-container">
                 <table>
                     <thead>
-                        <tr><th>Nama Pembeli</th><th>Token Dipakai</th><th>Device ID</th><th>Status</th><th>Expired</th><th style="text-align: center;">Aksi</th></tr>
+                        <tr>
+                            <th style="width: 38px; text-align: center;">
+                                <input type="checkbox" id="selectAllBuyers" class="row-check" onchange="toggleSelectAll('buyers', this.checked)">
+                            </th>
+                            <th>Nama Pembeli</th><th>Token Dipakai</th><th>Device ID</th><th>Status</th><th>Expired</th><th style="text-align: center;">Aksi</th>
+                        </tr>
                     </thead>
-                    <tbody id="buyerTableBody"><tr><td colspan="6" style="text-align: center;">Memuat data...</td></tr></tbody>
+                    <tbody id="buyerTableBody"><tr><td colspan="7" style="text-align: center;">Memuat data...</td></tr></tbody>
                 </table>
             </div>
         </div>
@@ -223,14 +282,25 @@
         <div class="panel">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
                 <h3 style="margin:0;">📱 Daftar Riwayat Klaim Device (/devices/ & /free_claims/)</h3>
-                <button class="btn btn-danger" onclick="clearAllClaims()">Reset Semua Klaim Device</button>
+                <div class="bulk-actions">
+                    <button class="btn-bulk-select" onclick="selectBatchRows('claims', 10)">☑️ Pilih 10</button>
+                    <button class="btn-bulk-select" onclick="selectBatchRows('claims', 20)">☑️ Pilih 20</button>
+                    <button class="btn-bulk-select" id="btnClearSelClaims" style="display:none;" onclick="clearBatchSelection('claims')">✖️ Batal</button>
+                    <button class="btn-bulk-delete" id="btnBulkDelClaims" disabled onclick="deleteSelectedGeneric('claims')">🗑️ Reset Terpilih (0)</button>
+                    <button class="btn btn-danger" onclick="clearAllClaims()">Reset Semua Klaim Device</button>
+                </div>
             </div>
             <div class="table-container">
                 <table>
                     <thead>
-                        <tr><th>Device ID</th><th>Token Terakhir</th><th>Terakhir Klaim</th><th style="text-align: center;">Aksi</th></tr>
+                        <tr>
+                            <th style="width: 38px; text-align: center;">
+                                <input type="checkbox" id="selectAllClaims" class="row-check" onchange="toggleSelectAll('claims', this.checked)">
+                            </th>
+                            <th>Device ID</th><th>Token Terakhir</th><th>Terakhir Klaim</th><th style="text-align: center;">Aksi</th>
+                        </tr>
                     </thead>
-                    <tbody id="claimsTableBody"><tr><td colspan="4" style="text-align: center;">Memuat data...</td></tr></tbody>
+                    <tbody id="claimsTableBody"><tr><td colspan="5" style="text-align: center;">Memuat data...</td></tr></tbody>
                 </table>
             </div>
         </div>
@@ -239,16 +309,27 @@
     <!-- TAB 4: CHATS -->
     <div id="chatsTab" class="tab-content">
         <div class="panel">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
                 <h3 style="margin:0;">💬 Daftar Node /chats/</h3>
-                <button class="btn btn-danger" onclick="clearAllChats()">🔥 Hapus Semua Chat</button>
+                <div class="bulk-actions">
+                    <button class="btn-bulk-select" onclick="selectBatchRows('chats', 10)">☑️ Pilih 10</button>
+                    <button class="btn-bulk-select" onclick="selectBatchRows('chats', 20)">☑️ Pilih 20</button>
+                    <button class="btn-bulk-select" id="btnClearSelChats" style="display:none;" onclick="clearBatchSelection('chats')">✖️ Batal</button>
+                    <button class="btn-bulk-delete" id="btnBulkDelChats" disabled onclick="deleteSelectedGeneric('chats')">🗑️ Hapus Terpilih (0)</button>
+                    <button class="btn btn-danger" onclick="clearAllChats()">🔥 Hapus Semua Chat</button>
+                </div>
             </div>
             <div class="table-container">
                 <table>
                     <thead>
-                        <tr><th>Pengirim</th><th>Pesan</th><th>Waktu</th><th style="text-align: center;">Aksi</th></tr>
+                        <tr>
+                            <th style="width: 38px; text-align: center;">
+                                <input type="checkbox" id="selectAllChats" class="row-check" onchange="toggleSelectAll('chats', this.checked)">
+                            </th>
+                            <th>Pengirim</th><th>Pesan</th><th>Waktu</th><th style="text-align: center;">Aksi</th>
+                        </tr>
                     </thead>
-                    <tbody id="chatTableBody"><tr><td colspan="4" style="text-align: center;">Memuat data...</td></tr></tbody>
+                    <tbody id="chatTableBody"><tr><td colspan="5" style="text-align: center;">Memuat data...</td></tr></tbody>
                 </table>
             </div>
         </div>
@@ -326,10 +407,6 @@
         setTimeout(() => { t.className = ""; }, 3000);
     }
 
-    function makeSafeId(str) {
-        return btoa(encodeURIComponent(str)).replace(/[^a-zA-Z0-9]/g, '');
-    }
-
     async function firebaseRequest(path, method = 'GET', bodyData = null) {
         const cleanPath = path.startsWith('/') ? path : `/${path}`;
         const cacheBuster = method === 'GET' ? `?t=${Date.now()}` : '';
@@ -368,6 +445,126 @@
         }
         return data;
     }
+
+    // ==================== MULTI-PILIH (BATCH SELECTION) ====================
+    const GROUP_CONFIG = {
+        premium: { tbody: 'premiumTokenTableBody', selectAll: 'selectAllPremium', delBtn: 'btnBulkDelPremium', clearBtn: 'btnClearSelPremium', label: 'Hapus Terpilih' },
+        free:    { tbody: 'freeTokenTableBody',    selectAll: 'selectAllFree',    delBtn: 'btnBulkDelFree',    clearBtn: 'btnClearSelFree',    label: 'Hapus Terpilih' },
+        buyers:  { tbody: 'buyerTableBody',        selectAll: 'selectAllBuyers',  delBtn: 'btnBulkDelBuyers',  clearBtn: 'btnClearSelBuyers',  label: 'Hapus Terpilih' },
+        claims:  { tbody: 'claimsTableBody',       selectAll: 'selectAllClaims',  delBtn: 'btnBulkDelClaims',  clearBtn: 'btnClearSelClaims',  label: 'Reset Terpilih' },
+        chats:   { tbody: 'chatTableBody',         selectAll: 'selectAllChats',   delBtn: 'btnBulkDelChats',   clearBtn: 'btnClearSelChats',   label: 'Hapus Terpilih' }
+    };
+
+    function getCheckboxes(group) {
+        const cfg = GROUP_CONFIG[group];
+        if (!cfg) return [];
+        return Array.from(document.querySelectorAll(`#${cfg.tbody} input.row-check`));
+    }
+
+    function updateSelectionUI(group) {
+        const cfg = GROUP_CONFIG[group];
+        if (!cfg) return;
+        const boxes = getCheckboxes(group);
+        let checkedCount = 0;
+
+        boxes.forEach(cb => {
+            const tr = cb.closest('tr');
+            if (cb.checked) {
+                checkedCount++;
+                if (tr) tr.classList.add('selected-row');
+            } else {
+                if (tr) tr.classList.remove('selected-row');
+            }
+        });
+
+        const selectAllEl = document.getElementById(cfg.selectAll);
+        if (selectAllEl) {
+            selectAllEl.checked = boxes.length > 0 && checkedCount === boxes.length;
+            selectAllEl.indeterminate = checkedCount > 0 && checkedCount < boxes.length;
+        }
+
+        const delBtn = document.getElementById(cfg.delBtn);
+        if (delBtn) {
+            delBtn.disabled = checkedCount === 0;
+            delBtn.textContent = `🗑️ ${cfg.label} (${checkedCount})`;
+        }
+
+        const clearBtn = document.getElementById(cfg.clearBtn);
+        if (clearBtn) {
+            clearBtn.style.display = checkedCount > 0 ? 'inline-block' : 'none';
+        }
+    }
+
+    function toggleSelectAll(group, isChecked) {
+        const boxes = getCheckboxes(group);
+        boxes.forEach(cb => { cb.checked = isChecked; });
+        updateSelectionUI(group);
+    }
+
+    function selectBatchRows(group, count) {
+        const boxes = getCheckboxes(group);
+        if (boxes.length === 0) {
+            showToast("Tidak ada data untuk dipilih.", true);
+            return;
+        }
+        let added = 0;
+        for (const cb of boxes) {
+            if (!cb.checked) {
+                cb.checked = true;
+                added++;
+                if (added >= count) break;
+            }
+        }
+        updateSelectionUI(group);
+        const totalChecked = boxes.filter(b => b.checked).length;
+        showToast(`${totalChecked} item dipilih!`);
+    }
+
+    function clearBatchSelection(group) {
+        toggleSelectAll(group, false);
+    }
+
+    async function deleteSelectedTokens(group) {
+        const boxes = getCheckboxes(group).filter(cb => cb.checked);
+        if (boxes.length === 0) return;
+
+        const label = group === 'premium' ? 'PREMIUM' : 'FREE';
+        if (!confirm(`Hapus ${boxes.length} token ${label} yang dipilih secara permanen dari Firebase?`)) return;
+
+        try {
+            const updates = {};
+            boxes.forEach(cb => {
+                updates[`tokens/${cb.value}`] = null;
+            });
+
+            await firebaseRequest('/.json', 'PATCH', updates);
+            showToast(`Berhasil menghapus ${boxes.length} token ${label}!`);
+            await loadAllData();
+        } catch (e) {
+            alert(`Gagal menghapus token terpilih: ${e.message}`);
+        }
+    }
+
+    async function deleteSelectedGeneric(group) {
+        const boxes = getCheckboxes(group).filter(cb => cb.checked);
+        if (boxes.length === 0) return;
+
+        if (!confirm(`Hapus ${boxes.length} data terpilih dari Firebase?`)) return;
+
+        try {
+            const updates = {};
+            boxes.forEach(cb => {
+                updates[cb.value] = null;
+            });
+
+            await firebaseRequest('/.json', 'PATCH', updates);
+            showToast(`Berhasil menghapus ${boxes.length} data terpilih!`);
+            await loadAllData();
+        } catch (e) {
+            alert(`Gagal menghapus data terpilih: ${e.message}`);
+        }
+    }
+    // =====================================================================
 
     async function loadFreeClaimStatus() {
         try {
@@ -417,12 +614,10 @@
         renderTokens(cachedTokens);
     }
 
-    // Ekstrak semua Device ID dari berbagai struktur node Firebase pada sebuah token
     function extractTokenDevices(tokenKey, item) {
         const list = [];
         if (!item || typeof item !== 'object') return list;
 
-        // 1. Jika ada field langsung: deviceId: "GEN_..."
         if (item.deviceId) {
             list.push({
                 deviceId: item.deviceId,
@@ -431,7 +626,6 @@
             });
         }
 
-        // 2. Jika ada object item.devices
         if (item.devices && typeof item.devices === 'object') {
             Object.entries(item.devices).forEach(([k, val]) => {
                 if (val === true) {
@@ -460,7 +654,6 @@
             });
         }
 
-        // 3. Jika ada push key langsung di bawah token: "-P8xxx": { deviceId: "GEN_XXX", claimedAt: "..." }
         Object.entries(item).forEach(([k, val]) => {
             if (k === 'expired' || k === 'status' || k === 'devices' || k === 'deviceId' || k === 'maxDevice') return;
             if (val && typeof val === 'object' && val.deviceId) {
@@ -477,68 +670,13 @@
 
     function getTokenMaxDevice(item) {
         if (!item || typeof item !== 'object') return 1;
-        if (item.maxDevice !== undefined && item.maxDevice !== null) return Number(item.maxDevice);
+        if (item.maxDevice) return Number(item.maxDevice);
         for (const [k, val] of Object.entries(item)) {
-            if (val && typeof val === 'object' && val.maxDevice !== undefined && val.maxDevice !== null) {
+            if (val && typeof val === 'object' && val.maxDevice) {
                 return Number(val.maxDevice);
             }
         }
         return 1;
-    }
-
-    // Hapus node lama bersarang (push key) yang hanya berisi maxDevice agar tidak bentrok
-    async function cleanupLegacyMaxDeviceNodes(tokenKey) {
-        const item = cachedTokens[tokenKey];
-        if (!item || typeof item !== 'object') return;
-        for (const [k, val] of Object.entries(item)) {
-            if (val && typeof val === 'object' && val.maxDevice !== undefined) {
-                const keysInside = Object.keys(val);
-                if (keysInside.length === 1 && keysInside[0] === 'maxDevice') {
-                    await firebaseRequest(`/tokens/${encodeURIComponent(tokenKey)}/${encodeURIComponent(k)}.json`, 'DELETE');
-                } else {
-                    await firebaseRequest(`/tokens/${encodeURIComponent(tokenKey)}/${encodeURIComponent(k)}/maxDevice.json`, 'DELETE');
-                }
-            }
-        }
-    }
-
-    async function updateTokenMaxDevice(encodedTokenKey, safeId) {
-        const tokenKey = decodeURIComponent(encodedTokenKey);
-        const inputEl = document.getElementById(`maxDev_${safeId}`);
-        if (!inputEl) return;
-
-        const newMax = parseInt(inputEl.value, 10);
-        if (!newMax || newMax < 1) {
-            alert("Nilai Max Device minimal 1!");
-            inputEl.focus();
-            return;
-        }
-
-        try {
-            await firebaseRequest(`/tokens/${encodedTokenKey}.json`, 'PATCH', { maxDevice: newMax });
-            await cleanupLegacyMaxDeviceNodes(tokenKey);
-            showToast(`Max Device "${tokenKey}" diubah menjadi ${newMax}!`);
-            await loadAllData();
-        } catch (e) {
-            alert(`Gagal menyimpan Max Device: ${e.message}`);
-        }
-    }
-
-    function editTokenToForm(encodedTokenKey) {
-        const tokenKey = decodeURIComponent(encodedTokenKey);
-        const item = cachedTokens[tokenKey];
-        if (!item) return;
-
-        document.getElementById("tokenInput").value = tokenKey;
-        document.getElementById("statusInput").value = (item.status || 'free').toLowerCase();
-        document.getElementById("expiredInput").value = item.expired || '';
-        document.getElementById("maxDeviceInput").value = getTokenMaxDevice(item);
-
-        const formPanel = document.getElementById("tokenFormPanel");
-        formPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        formPanel.classList.add('highlight-panel');
-        setTimeout(() => formPanel.classList.remove('highlight-panel'), 1600);
-        showToast(`Mode edit: ${tokenKey}`);
     }
 
     async function loadAllData() {
@@ -578,10 +716,9 @@
             const item = tokens[k];
             const status = (item.status || 'free').toLowerCase();
             const isPremium = status === 'premium';
+            const groupName = isPremium ? 'premium' : 'free';
             const devices = extractTokenDevices(k, item);
             const maxDev = getTokenMaxDevice(item);
-            const encodedK = encodeURIComponent(k);
-            const safeId = makeSafeId(k);
 
             if (keyword) {
                 const matchToken = k.toLowerCase().includes(keyword);
@@ -607,34 +744,27 @@
                                 <span>📱 ${dev.deviceId}</span>
                                 ${dateSub}
                             </div>
-                            <button class="dev-del-btn" title="Hapus Device ID ini dari token" onclick="deleteTokenDevice('${encodedK}', '${dev.deviceId}', '${dev.deletePath}', '${status}')">✕</button>
+                            <button class="dev-del-btn" title="Hapus Device ID ini dari token" onclick="deleteTokenDevice('${k}', '${dev.deviceId}', '${dev.deletePath}', '${status}')">✕</button>
                         </div>
                     `;
                 });
                 if (devices.length > 1) {
-                    deviceHtml += `<button class="btn-warn" style="width:fit-content; margin-top:2px;" onclick="resetAllTokenDevices('${encodedK}')">🧹 Hapus Semua Device (${devices.length})</button>`;
+                    deviceHtml += `<button class="btn-warn" style="width:fit-content; margin-top:2px;" onclick="resetAllTokenDevices('${k}')">🧹 Hapus Semua Device (${devices.length})</button>`;
                 }
                 deviceHtml += `</div>`;
             }
 
-            const maxDevCellHtml = `
-                <div class="max-dev-editor">
-                    <input type="number" min="1" max="999" id="maxDev_${safeId}" value="${maxDev}" class="max-dev-input" title="Edit Maksimal Device" onkeydown="if(event.key==='Enter') updateTokenMaxDevice('${encodedK}', '${safeId}')">
-                    <button class="btn-save-mini" title="Simpan Max Device" onclick="updateTokenMaxDevice('${encodedK}', '${safeId}')">💾</button>
-                </div>
-            `;
-
+            const maxBadge = maxDev > 1 ? ` <span class="badge premium" style="font-size:10px;">Max ${maxDev}</span>` : '';
             const rowHtml = `
                 <tr>
-                    <td style="font-weight:bold; color:${isPremium ? '#00f0ff' : '#e2e8f0'}; white-space:nowrap;">${k}</td>
-                    <td style="white-space:nowrap;">${expiredDisplay}</td>
-                    <td>${maxDevCellHtml}</td>
+                    <td style="text-align:center;">
+                        <input type="checkbox" class="row-check" value="${k}" onchange="updateSelectionUI('${groupName}')">
+                    </td>
+                    <td style="font-weight:bold; color:${isPremium ? '#00f0ff' : '#e2e8f0'};">${k}${maxBadge}</td>
+                    <td>${expiredDisplay}</td>
                     <td>${deviceHtml}</td>
-                    <td style="text-align:center; white-space:nowrap;">
-                        <div class="action-group">
-                            <button class="btn-edit" title="Edit Token di Form Atas" onclick="editTokenToForm('${encodedK}')">✏️ Edit</button>
-                            <button class="btn btn-danger" onclick="deleteNode('tokens/${encodedK}')">Hapus</button>
-                        </div>
+                    <td style="text-align:center;">
+                        <button class="btn btn-danger" onclick="deleteNode('tokens/${encodeURIComponent(k)}')">Hapus</button>
                     </td>
                 </tr>
             `;
@@ -657,17 +787,18 @@
         if (freeCount === 0) {
             freeBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#94a3b8;">Tidak ada token Free ditemukan.</td></tr>`;
         }
+
+        updateSelectionUI('premium');
+        updateSelectionUI('free');
     }
 
-    async function deleteTokenDevice(encodedTokenKey, deviceId, deletePath, status) {
-        const tokenKey = decodeURIComponent(encodedTokenKey);
+    async function deleteTokenDevice(tokenKey, deviceId, deletePath, status) {
         if (!confirm(`Hapus Device ID "${deviceId}" dari token "${tokenKey}"?`)) return;
         try {
             await firebaseRequest(`/${deletePath}.json`, 'DELETE');
 
             if (status === 'free') {
-                const clearCooldown = confirm(`Device ID dihapus dari token.
-Apakah sekalian reset riwayat klaim 30 hari di /devices/${deviceId} agar HP ini bisa klaim Free lagi?`);
+                const clearCooldown = confirm(`Device ID dihapus dari token.\nApakah sekalian reset riwayat klaim 30 hari di /devices/${deviceId} agar HP ini bisa klaim Free lagi?`);
                 if (clearCooldown) {
                     await firebaseRequest(`/devices/${encodeURIComponent(deviceId)}.json`, 'DELETE');
                 }
@@ -680,8 +811,7 @@ Apakah sekalian reset riwayat klaim 30 hari di /devices/${deviceId} agar HP ini 
         }
     }
 
-    async function resetAllTokenDevices(encodedTokenKey) {
-        const tokenKey = decodeURIComponent(encodedTokenKey);
+    async function resetAllTokenDevices(tokenKey) {
         if (!confirm(`Hapus SEMUA Device ID yang menempel pada token "${tokenKey}"?`)) return;
         try {
             const item = cachedTokens[tokenKey];
@@ -691,7 +821,7 @@ Apakah sekalian reset riwayat klaim 30 hari di /devices/${deviceId} agar HP ini 
             for (const dev of devices) {
                 await firebaseRequest(`/${dev.deletePath}.json`, 'DELETE');
             }
-            await firebaseRequest(`/tokens/${encodedTokenKey}/devices.json`, 'DELETE');
+            await firebaseRequest(`/tokens/${encodeURIComponent(tokenKey)}/devices.json`, 'DELETE');
 
             showToast(`Semua device pada ${tokenKey} berhasil direset!`);
             await loadAllData();
@@ -715,7 +845,6 @@ Apakah sekalian reset riwayat klaim 30 hari di /devices/${deviceId} agar HP ini 
         try {
             const payload = { status, expired, maxDevice };
             await firebaseRequest(`/tokens/${encodeURIComponent(name)}.json`, 'PATCH', payload);
-            await cleanupLegacyMaxDeviceNodes(name);
             showToast("Token berhasil disimpan ke Firebase!");
             document.getElementById("tokenInput").value = "";
             document.getElementById("maxDeviceInput").value = "1";
@@ -733,6 +862,7 @@ Apakah sekalian reset riwayat klaim 30 hari di /devices/${deviceId} agar HP ini 
             if (!tokens) { showToast("Tidak ada token."); return; }
 
             const today = new Date().toISOString().split('T')[0];
+            const updates = {};
             let deletedCount = 0;
 
             for (const [key, item] of Object.entries(tokens)) {
@@ -740,9 +870,13 @@ Apakah sekalian reset riwayat klaim 30 hari di /devices/${deviceId} agar HP ini 
                 if (targetStatus !== 'all' && itemStatus !== targetStatus) continue;
 
                 if (item.expired && item.expired < today) {
-                    await firebaseRequest(`/tokens/${encodeURIComponent(key)}.json`, 'DELETE');
+                    updates[`tokens/${key}`] = null;
                     deletedCount++;
                 }
+            }
+
+            if (deletedCount > 0) {
+                await firebaseRequest('/.json', 'PATCH', updates);
             }
 
             showToast(`Berhasil membersihkan ${deletedCount} token ${label} expired!`);
@@ -756,7 +890,11 @@ Apakah sekalian reset riwayat klaim 30 hari di /devices/${deviceId} agar HP ini 
         const tbody = document.getElementById("buyerTableBody");
         tbody.innerHTML = "";
         const keys = Object.keys(buyers);
-        if (keys.length === 0) { tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Tidak ada pembeli.</td></tr>`; return; }
+        if (keys.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">Tidak ada pembeli.</td></tr>`;
+            updateSelectionUI('buyers');
+            return;
+        }
         
         const today = new Date().toISOString().split('T')[0];
         keys.forEach(k => {
@@ -765,6 +903,7 @@ Apakah sekalian reset riwayat klaim 30 hari di /devices/${deviceId} agar HP ini 
             const expiredDisplay = isExpired ? `<span style="color:#ff4444; font-weight:bold;">${item.expired} (Expired)</span>` : (item.expired || '-');
             const devText = item.deviceId ? `<span style="font-family:monospace; font-size:11px; color:#cbd5e1;">${item.deviceId}</span>` : '<span class="no-device">-</span>';
             tbody.innerHTML += `<tr>
+                <td style="text-align:center;"><input type="checkbox" class="row-check" value="buyers/${k}" onchange="updateSelectionUI('buyers')"></td>
                 <td style="font-weight:bold; color:#00f0ff;">${k}</td>
                 <td>${item.token || '-'}</td>
                 <td>${devText}</td>
@@ -773,6 +912,7 @@ Apakah sekalian reset riwayat klaim 30 hari di /devices/${deviceId} agar HP ini 
                 <td style="text-align:center;"><button class="btn btn-danger" onclick="deleteNode('buyers/${encodeURIComponent(k)}')">Hapus</button></td>
             </tr>`;
         });
+        updateSelectionUI('buyers');
     }
 
     async function saveBuyer() {
@@ -804,13 +944,18 @@ Apakah sekalian reset riwayat klaim 30 hari di /devices/${deviceId} agar HP ini 
             if (!buyers) { showToast("Tidak ada buyer."); return; }
 
             const today = new Date().toISOString().split('T')[0];
+            const updates = {};
             let deletedCount = 0;
 
             for (const [key, item] of Object.entries(buyers)) {
                 if (item.expired && item.expired < today) {
-                    await firebaseRequest(`/buyers/${encodeURIComponent(key)}.json`, 'DELETE');
+                    updates[`buyers/${key}`] = null;
                     deletedCount++;
                 }
+            }
+
+            if (deletedCount > 0) {
+                await firebaseRequest('/.json', 'PATCH', updates);
             }
 
             showToast(`Berhasil membersihkan ${deletedCount} buyer expired!`);
@@ -832,6 +977,7 @@ Apakah sekalian reset riwayat klaim 30 hari di /devices/${deviceId} agar HP ini 
                     deviceId: devId,
                     token: val.lastToken || val.lasttoken || val.lastKEY || '-',
                     claimedAt: val.lastFreeClaim || '-',
+                    rawPath: `devices/${devId}`,
                     deletePath: `devices/${encodeURIComponent(devId)}`
                 });
             } else {
@@ -841,6 +987,7 @@ Apakah sekalian reset riwayat klaim 30 hari di /devices/${deviceId} agar HP ini 
                             deviceId: devId,
                             token: sub.lastToken || sub.lasttoken || sub.lastKEY || '-',
                             claimedAt: sub.lastFreeClaim || '-',
+                            rawPath: `devices/${devId}`,
                             deletePath: `devices/${encodeURIComponent(devId)}`
                         });
                     }
@@ -853,23 +1000,27 @@ Apakah sekalian reset riwayat klaim 30 hari di /devices/${deviceId} agar HP ini 
                 deviceId: devId,
                 token: item.token || '-',
                 claimedAt: item.last_claimed ? new Date(item.last_claimed).toLocaleString('id-ID') : '-',
+                rawPath: `free_claims/${devId}`,
                 deletePath: `free_claims/${encodeURIComponent(devId)}`
             });
         });
 
         if (rows.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">Tidak ada riwayat klaim device.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Tidak ada riwayat klaim device.</td></tr>`;
+            updateSelectionUI('claims');
             return;
         }
 
         rows.forEach(r => {
             tbody.innerHTML += `<tr>
+                <td style="text-align:center;"><input type="checkbox" class="row-check" value="${r.rawPath}" onchange="updateSelectionUI('claims')"></td>
                 <td style="font-family:monospace; font-size:12px; color:#e2e8f0;">${r.deviceId}</td>
                 <td style="color:#00f0ff; font-weight:bold;">${r.token}</td>
                 <td style="font-size:12px;">${r.claimedAt}</td>
                 <td style="text-align:center;"><button class="btn btn-danger" onclick="deleteNode('${r.deletePath}')">Reset Device</button></td>
             </tr>`;
         });
+        updateSelectionUI('claims');
     }
 
     async function clearAllClaims() {
@@ -888,11 +1039,22 @@ Apakah sekalian reset riwayat klaim 30 hari di /devices/${deviceId} agar HP ini 
         const tbody = document.getElementById("chatTableBody");
         tbody.innerHTML = "";
         const keys = Object.keys(chats);
-        if (keys.length === 0) { tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">Tidak ada komentar tersimpan.</td></tr>`; return; }
+        if (keys.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Tidak ada komentar tersimpan.</td></tr>`;
+            updateSelectionUI('chats');
+            return;
+        }
         keys.forEach(k => {
             const item = chats[k];
-            tbody.innerHTML += `<tr><td style="font-weight:bold; color:#00f0ff;">👤 ${item.name}</td><td>${item.message}</td><td style="font-size:11px; color:#b0c4de;">${item.time}</td><td style="text-align:center;"><button class="btn btn-danger" onclick="deleteNode('chats/${encodeURIComponent(k)}')">Hapus</button></td></tr>`;
+            tbody.innerHTML += `<tr>
+                <td style="text-align:center;"><input type="checkbox" class="row-check" value="chats/${k}" onchange="updateSelectionUI('chats')"></td>
+                <td style="font-weight:bold; color:#00f0ff;">👤 ${item.name}</td>
+                <td>${item.message}</td>
+                <td style="font-size:11px; color:#b0c4de;">${item.time}</td>
+                <td style="text-align:center;"><button class="btn btn-danger" onclick="deleteNode('chats/${encodeURIComponent(k)}')">Hapus</button></td>
+            </tr>`;
         });
+        updateSelectionUI('chats');
     }
 
     async function clearAllChats() {
