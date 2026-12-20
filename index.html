@@ -52,7 +52,7 @@
         .panel.blocked-panel { border-color: rgba(255, 68, 68, 0.45); box-shadow: 0 4px 18px rgba(255, 68, 68, 0.08); }
         .panel h3 { color: #00f0ff; margin-bottom: 14px; font-size: 17px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-        .form-grid-token { display: grid; grid-template-columns: 1.4fr 0.9fr 1fr 0.7fr 1.2fr auto; gap: 10px; align-items: center; }
+        .form-grid-token { display: grid; grid-template-columns: 1.3fr 0.85fr 1.25fr 0.95fr 0.65fr 1.1fr auto; gap: 10px; align-items: center; }
         .form-grid-buyer { display: grid; grid-template-columns: 1.1fr 1.1fr 1.2fr 0.8fr 1fr 0.8fr auto; gap: 10px; align-items: center; }
         .form-grid-device { display: grid; grid-template-columns: 1.3fr 1.1fr 1fr auto; gap: 10px; align-items: center; }
         .form-grid-blocked { display: grid; grid-template-columns: 1.4fr 1.6fr 0.9fr auto; gap: 10px; align-items: center; }
@@ -208,6 +208,7 @@
         .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; display: inline-block; }
         .badge.premium { background: rgba(0, 240, 255, 0.2); border: 1px solid #00f0ff; color: #00f0ff; }
         .badge.free { background: rgba(176, 196, 222, 0.15); border: 1px solid #b0c4de; color: #b0c4de; }
+        .badge.pending { background: rgba(251, 191, 36, 0.18); border: 1px solid #fbbf24; color: #fcd34d; }
         .badge.blocked { background: rgba(255, 68, 68, 0.22); border: 1px solid #ff4444; color: #ff6b6b; }
         .badge.dup-yes { background: rgba(255, 170, 0, 0.2); border: 1px solid #ffaa00; color: #ffaa00; }
         .badge.dup-no { background: rgba(37, 211, 102, 0.15); border: 1px solid #25D366; color: #25D366; }
@@ -324,10 +325,26 @@
                     <option value="premium">Premium</option>
                     <option value="free">Free</option>
                 </select>
-                <input type="date" id="expiredInput" title="Tanggal Expired">
+                <select id="expireModeInput" onchange="toggleExpireMode()" title="Mode Perhitungan Expired">
+                    <option value="duration">⏳ Mulai saat login (Hari)</option>
+                    <option value="fixed">📅 Tanggal Tetap</option>
+                </select>
+                <div>
+                    <input type="number" id="durationDaysInput" min="1" value="30" placeholder="Durasi (Hari)" title="Masa aktif dalam hari, dihitung sejak pertama kali login">
+                    <input type="date" id="expiredInput" title="Tanggal Expired" style="display:none;">
+                </div>
                 <input type="number" id="maxDeviceInput" min="1" value="1" placeholder="Max Dev" title="Maksimal Perangkat">
                 <input type="text" id="addDeviceToTokenInput" placeholder="+ Device ID (Opsional)">
                 <button class="btn" onclick="saveToken()">Simpan Token</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px;">
+                <span style="font-size:11px; color:#94a3b8;">
+                    Mode <b>Mulai saat login</b> tidak mengisi <code>expired</code> dulu — tanggal aktif & expired otomatis dihitung saat pembeli login pertama kali.
+                </span>
+                <label id="resetActivationWrap" style="display:none; align-items:center; gap:6px; font-size:12px; color:#fcd34d; cursor:pointer;">
+                    <input type="checkbox" id="resetActivationCheck" style="width:16px; height:16px; accent-color:#fbbf24;">
+                    Reset aktivasi (hapus <code>expired</code> & mulai ulang saat login berikutnya)
+                </label>
             </div>
         </div>
 
@@ -341,6 +358,7 @@
                 <button class="sub-tab-btn active" id="btnViewAll" onclick="setTokenView('all')">📋 Tampilkan Semua</button>
                 <button class="sub-tab-btn" id="btnViewPremium" onclick="setTokenView('premium')">👑 Khusus Premium</button>
                 <button class="sub-tab-btn" id="btnViewFree" onclick="setTokenView('free')">🆓 Khusus Free</button>
+                <button class="sub-tab-btn" id="btnViewPending" onclick="setTokenView('pending')">⏳ Belum Aktif</button>
                 <button class="sub-tab-btn" id="btnViewExpired" onclick="setTokenView('expired')">⏰ Hanya Expired</button>
             </div>
         </div>
@@ -1030,7 +1048,7 @@
                 });
             }
             Object.entries(item).forEach(([k, val]) => {
-                if (k === 'expired' || k === 'status' || k === 'devices' || k === 'deviceId' || k === 'maxDevice') return;
+                if (k === 'expired' || k === 'status' || k === 'devices' || k === 'deviceId' || k === 'maxDevice' || k === 'durationDays' || k === 'durasi' || k === 'activated' || k === 'activatedAt') return;
                 if (val && typeof val === 'object' && val.deviceId === deviceId) {
                     updates[`tokens/${tokenKey}/${k}`] = null;
                 }
@@ -1046,7 +1064,7 @@
         if (reason === null) return; // User klik Cancel
 
         const revokeTokens = confirm(`Cabut sekalian Device ID "${deviceId}" dari semua token yang sedang terikat?`);
-        const today = new Date().toISOString().split('T')[0];
+        const today = getWibToday();
 
         try {
             const updates = revokeTokens ? buildRevokeDevicePatches(deviceId) : {};
@@ -1103,7 +1121,7 @@
     async function saveBlockedDevice() {
         const deviceId = document.getElementById("blockDeviceIdInput").value.trim();
         const reason = document.getElementById("blockReasonInput").value.trim() || "Diblokir oleh Admin";
-        const today = new Date().toISOString().split('T')[0];
+        const today = getWibToday();
         const blockedAt = document.getElementById("blockDateInput").value || today;
         const revokeFromTokens = document.getElementById("revokeFromTokensCheck").checked;
 
@@ -1184,16 +1202,60 @@
         }
     }
 
+    // ==================== HELPER WAKTU WIB & DURASI ====================
+    function getWibToday() {
+        const wib = new Date(Date.now() + 7 * 3600 * 1000);
+        return wib.toISOString().split('T')[0];
+    }
+
+    function getTokenDurationDays(item) {
+        if (!item || typeof item !== 'object') return 0;
+        const raw = item.durationDays !== undefined ? item.durationDays : item.durasi;
+        const num = parseInt(raw, 10);
+        return (!isNaN(num) && num > 0) ? num : 0;
+    }
+
+    function toggleExpireMode() {
+        const mode = document.getElementById("expireModeInput").value;
+        const durInput = document.getElementById("durationDaysInput");
+        const expInput = document.getElementById("expiredInput");
+
+        if (mode === "duration") {
+            durInput.style.display = "block";
+            expInput.style.display = "none";
+        } else {
+            durInput.style.display = "none";
+            expInput.style.display = "block";
+        }
+        updateResetActivationVisibility();
+    }
+
+    function updateResetActivationVisibility() {
+        const wrap = document.getElementById("resetActivationWrap");
+        const chk = document.getElementById("resetActivationCheck");
+        const mode = document.getElementById("expireModeInput").value;
+        const existingItem = editingTokenOriginalKey ? cachedTokens[editingTokenOriginalKey] : null;
+        const alreadyActivated = Boolean(existingItem && existingItem.expired);
+
+        if (mode === "duration" && alreadyActivated) {
+            wrap.style.display = "inline-flex";
+        } else {
+            wrap.style.display = "none";
+            chk.checked = false;
+        }
+    }
+
     // ==================== TOKENS ====================
     function setTokenView(view) {
         currentTokenView = view;
         document.getElementById('btnViewAll').classList.toggle('active', view === 'all');
         document.getElementById('btnViewPremium').classList.toggle('active', view === 'premium');
         document.getElementById('btnViewFree').classList.toggle('active', view === 'free');
+        document.getElementById('btnViewPending').classList.toggle('active', view === 'pending');
         document.getElementById('btnViewExpired').classList.toggle('active', view === 'expired');
 
-        document.getElementById('premiumTokensPanel').style.display = (view === 'all' || view === 'premium' || view === 'expired') ? 'block' : 'none';
-        document.getElementById('freeTokensPanel').style.display = (view === 'all' || view === 'free' || view === 'expired') ? 'block' : 'none';
+        document.getElementById('premiumTokensPanel').style.display = (view === 'all' || view === 'premium' || view === 'pending' || view === 'expired') ? 'block' : 'none';
+        document.getElementById('freeTokensPanel').style.display = (view === 'all' || view === 'free' || view === 'pending' || view === 'expired') ? 'block' : 'none';
         renderTokens(cachedTokens);
     }
 
@@ -1247,7 +1309,7 @@
         }
 
         Object.entries(item).forEach(([k, val]) => {
-            if (k === 'expired' || k === 'status' || k === 'devices' || k === 'deviceId' || k === 'maxDevice') return;
+            if (k === 'expired' || k === 'status' || k === 'devices' || k === 'deviceId' || k === 'maxDevice' || k === 'durationDays' || k === 'durasi' || k === 'activated' || k === 'activatedAt') return;
             if (val && typeof val === 'object' && val.deviceId) {
                 list.push({
                     deviceId: val.deviceId,
@@ -1316,9 +1378,21 @@
 
         document.getElementById("tokenInput").value = tokenKey;
         document.getElementById("statusInput").value = (item.status || 'free').toLowerCase();
-        document.getElementById("expiredInput").value = item.expired || '';
         document.getElementById("maxDeviceInput").value = getTokenMaxDevice(item);
         document.getElementById("addDeviceToTokenInput").value = '';
+
+        const durDays = getTokenDurationDays(item);
+        if (!item.expired && durDays > 0) {
+            document.getElementById("expireModeInput").value = "duration";
+            document.getElementById("durationDaysInput").value = durDays;
+            document.getElementById("expiredInput").value = "";
+        } else {
+            document.getElementById("expireModeInput").value = "fixed";
+            document.getElementById("expiredInput").value = item.expired || "";
+            document.getElementById("durationDaysInput").value = durDays || "30";
+        }
+        document.getElementById("resetActivationCheck").checked = false;
+        toggleExpireMode();
 
         const formPanel = document.getElementById("tokenInput").closest('.panel');
         if (formPanel) formPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1330,46 +1404,95 @@
         document.getElementById("tokenEditBanner").classList.remove("active");
         document.getElementById("tokenInput").value = "";
         document.getElementById("statusInput").value = "premium";
+        document.getElementById("expireModeInput").value = "duration";
+        document.getElementById("durationDaysInput").value = "30";
         document.getElementById("expiredInput").value = "";
         document.getElementById("maxDeviceInput").value = "1";
         document.getElementById("addDeviceToTokenInput").value = "";
+        document.getElementById("resetActivationCheck").checked = false;
+        toggleExpireMode();
     }
 
     async function saveToken() {
         const name = document.getElementById("tokenInput").value.trim();
         const status = document.getElementById("statusInput").value;
+        const expireMode = document.getElementById("expireModeInput").value;
+        const durationDays = parseInt(document.getElementById("durationDaysInput").value, 10);
         const expired = document.getElementById("expiredInput").value;
         const maxDevice = parseInt(document.getElementById("maxDeviceInput").value, 10) || 1;
         const newDevId = document.getElementById("addDeviceToTokenInput").value.trim();
+        const resetActivation = document.getElementById("resetActivationCheck").checked;
 
-        if (!name || !expired) return alert("Isi nama token dan tanggal expired!");
+        if (!name) return alert("Isi nama token!");
         if (/[.#$\[\]\/]/.test(name)) {
             return alert("Nama token tidak boleh mengandung karakter . # $ [ ] atau /");
         }
+
+        if (expireMode === "duration") {
+            if (isNaN(durationDays) || durationDays < 1) {
+                return alert("Isi durasi masa aktif minimal 1 hari!");
+            }
+        } else if (!expired) {
+            return alert("Pilih tanggal expired!");
+        }
+
         if (newDevId && isDeviceBlocked(newDevId)) {
             if (!confirm(`PERINGATAN: Device ID "${newDevId}" sedang ada di daftar BLOKIR! Tetap masukkan ke token ini?`)) {
                 return;
             }
         }
 
-        try {
-            const today = new Date().toISOString().split('T')[0];
+        const sourceKey = editingTokenOriginalKey || name;
+        const existingItem = cachedTokens[sourceKey];
+        const existingActive = existingItem?.expired || '';
+        let shouldResetOrInit = false;
 
-            // Jika nama token diubah saat edit, pindahkan seluruh data lama ke nama baru
+        if (expireMode === "duration") {
+            if (!existingActive) {
+                shouldResetOrInit = true;
+            } else if (editingTokenOriginalKey) {
+                shouldResetOrInit = resetActivation;
+            } else {
+                const okReset = confirm(`Token "${name}" sudah aktif s/d ${existingActive}.\nReset aktivasi & ubah ke durasi ${durationDays} hari (mulai saat login berikutnya)?`);
+                if (!okReset) return;
+                shouldResetOrInit = true;
+            }
+        }
+
+        try {
+            const today = getWibToday();
+
             if (editingTokenOriginalKey && editingTokenOriginalKey !== name) {
-                const oldObj = JSON.parse(JSON.stringify(cachedTokens[editingTokenOriginalKey] || {}));
+                const oldObj = JSON.parse(JSON.stringify(existingItem || {}));
                 oldObj.status = status;
-                oldObj.expired = expired;
                 oldObj.maxDevice = maxDevice;
                 Object.keys(oldObj).forEach(k => {
                     if (oldObj[k] && typeof oldObj[k] === 'object' && oldObj[k].maxDevice !== undefined && !oldObj[k].deviceId) {
                         delete oldObj[k];
                     }
                 });
+
+                if (expireMode === "duration") {
+                    oldObj.durationDays = durationDays;
+                    delete oldObj.durasi;
+                    if (shouldResetOrInit) {
+                        oldObj.activated = false;
+                        delete oldObj.expired;
+                        delete oldObj.activatedAt;
+                    }
+                } else {
+                    oldObj.expired = expired;
+                    if (!oldObj.activatedAt) {
+                        delete oldObj.durationDays;
+                        delete oldObj.durasi;
+                    }
+                }
+
                 if (newDevId) {
                     const pushKey = `-M${Date.now().toString(36)}`;
                     oldObj[pushKey] = { deviceId: newDevId, claimedAt: today };
                 }
+
                 const updates = {};
                 updates[`tokens/${name}`] = oldObj;
                 updates[`tokens/${editingTokenOriginalKey}`] = null;
@@ -1377,7 +1500,23 @@
             } else {
                 const patch = getLegacyMaxDevicePatch(name, cachedTokens[name], maxDevice);
                 patch[`tokens/${name}/status`] = status;
-                patch[`tokens/${name}/expired`] = expired;
+
+                if (expireMode === "duration") {
+                    patch[`tokens/${name}/durationDays`] = durationDays;
+                    patch[`tokens/${name}/durasi`] = null;
+                    if (shouldResetOrInit) {
+                        patch[`tokens/${name}/activated`] = false;
+                        patch[`tokens/${name}/expired`] = null;
+                        patch[`tokens/${name}/activatedAt`] = null;
+                    }
+                } else {
+                    patch[`tokens/${name}/expired`] = expired;
+                    if (!existingItem?.activatedAt) {
+                        patch[`tokens/${name}/durationDays`] = null;
+                        patch[`tokens/${name}/durasi`] = null;
+                    }
+                }
+
                 if (newDevId) {
                     const pushKey = `-M${Date.now().toString(36)}`;
                     patch[`tokens/${name}/${pushKey}`] = { deviceId: newDevId, claimedAt: today };
@@ -1385,7 +1524,9 @@
                 await firebaseRequest('/.json', 'PATCH', patch);
             }
 
-            showToast("Token berhasil disimpan ke Firebase!");
+            showToast(shouldResetOrInit && existingActive
+                ? "Aktivasi token direset! Timer mulai saat login berikutnya."
+                : "Token berhasil disimpan ke Firebase!");
             cancelEditToken();
             await loadAllData();
         } catch (e) {
@@ -1400,7 +1541,7 @@
         freeBody.innerHTML = "";
 
         const keyword = (document.getElementById("tokenSearchInput")?.value || "").trim().toLowerCase();
-        const today = new Date().toISOString().split('T')[0];
+        const today = getWibToday();
 
         let premCount = 0;
         let freeCount = 0;
@@ -1414,9 +1555,12 @@
             const devices = extractTokenDevices(k, item);
             const maxDev = getTokenMaxDevice(item);
             const safeKey = escapeHtml(k);
-            const isExpired = item.expired && item.expired < today;
+            const durDays = getTokenDurationDays(item);
+            const isPending = !item.expired && durDays > 0;
+            const isExpired = Boolean(item.expired && item.expired < today);
 
             if (currentTokenView === 'expired' && !isExpired) return;
+            if (currentTokenView === 'pending' && !isPending) return;
 
             if (keyword) {
                 const matchToken = k.toLowerCase().includes(keyword);
@@ -1424,9 +1568,24 @@
                 if (!matchToken && !matchDevice) return;
             }
 
-            const expiredDisplay = isExpired
-                ? `<span style="color:#ff4444; font-weight:bold;">${escapeHtml(item.expired)} (Expired)</span>`
-                : escapeHtml(item.expired || '-');
+            let expiredDisplay = '';
+            if (isPending) {
+                expiredDisplay = `
+                    <span class="badge pending">⏳ Belum Aktif</span>
+                    <div style="font-size:11px; color:#fcd34d; margin-top:3px;">Durasi: ${durDays} hari (mulai saat login)</div>
+                `;
+            } else if (isExpired) {
+                const actInfo = item.activatedAt ? `<div style="font-size:10px; color:#94a3b8; margin-top:2px;">Aktif: ${escapeHtml(item.activatedAt)}</div>` : '';
+                expiredDisplay = `<span style="color:#ff4444; font-weight:bold;">${escapeHtml(item.expired)} (Expired)</span>${actInfo}`;
+            } else if (item.expired) {
+                const actParts = [];
+                if (item.activatedAt) actParts.push(`Mulai: ${escapeHtml(item.activatedAt)}`);
+                if (durDays) actParts.push(`${durDays} hr`);
+                const actInfo = actParts.length ? `<div style="font-size:10px; color:#94a3b8; margin-top:2px;">${actParts.join(' • ')}</div>` : '';
+                expiredDisplay = `${escapeHtml(item.expired)}${actInfo}`;
+            } else {
+                expiredDisplay = `<span style="color:#f87171; font-style:italic;">Belum diatur</span>`;
+            }
 
             let deviceHtml = '';
             if (devices.length === 0) {
@@ -1563,7 +1722,7 @@
             const tokens = await firebaseRequest('/tokens.json');
             if (!tokens) { showToast("Tidak ada token."); return; }
 
-            const today = new Date().toISOString().split('T')[0];
+            const today = getWibToday();
             const updates = {};
             let deletedCount = 0;
 
@@ -1643,9 +1802,13 @@
                 updates[`buyers/${editingBuyerOriginalKey}`] = null;
             }
             if (syncToken) {
+                const existingTok = cachedTokens[token];
+                const isPendingTok = existingTok && !existingTok.expired && getTokenDurationDays(existingTok) > 0;
                 updates[`tokens/${token}/status`] = status;
-                updates[`tokens/${token}/expired`] = expired;
-                if (!cachedTokens[token]?.maxDevice) {
+                if (!isPendingTok) {
+                    updates[`tokens/${token}/expired`] = expired;
+                }
+                if (!existingTok?.maxDevice) {
                     updates[`tokens/${token}/maxDevice`] = 1;
                 }
             }
@@ -1664,7 +1827,7 @@
         tbody.innerHTML = "";
         const keyword = (document.getElementById("buyerSearchInput")?.value || "").trim().toLowerCase();
         const keys = Object.keys(buyers || {}).sort();
-        const today = new Date().toISOString().split('T')[0];
+        const today = getWibToday();
 
         let count = 0;
         keys.forEach(k => {
@@ -1726,7 +1889,7 @@
             const buyers = await firebaseRequest('/buyers.json');
             if (!buyers) { showToast("Tidak ada buyer."); return; }
 
-            const today = new Date().toISOString().split('T')[0];
+            const today = getWibToday();
             const updates = {};
             let deletedCount = 0;
 
@@ -1773,7 +1936,7 @@
     async function saveClaimDevice() {
         const deviceId = document.getElementById("claimDeviceIdInput").value.trim();
         const tokenVal = document.getElementById("claimTokenInput").value.trim();
-        const dateVal = document.getElementById("claimDateInput").value || new Date().toISOString().split('T')[0];
+        const dateVal = document.getElementById("claimDateInput").value || getWibToday();
 
         if (!deviceId || !tokenVal) return alert("Isi Device ID dan Token!");
         if (/[.#$\[\]\/]/.test(deviceId)) return alert("Device ID tidak valid!");
@@ -2232,7 +2395,7 @@
         const blob = new Blob([JSON.stringify(fullDatabaseCache, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        const dateStr = new Date().toISOString().split('T')[0];
+        const dateStr = getWibToday();
         a.href = url;
         a.download = `keypengguna-backup-${dateStr}.json`;
         document.body.appendChild(a);
@@ -2295,6 +2458,7 @@
     }
 
     window.onload = function() {
+        toggleExpireMode();
         loadAllData();
     };
 </script>
