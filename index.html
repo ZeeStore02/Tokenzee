@@ -52,7 +52,23 @@
         .panel.blocked-panel { border-color: rgba(255, 68, 68, 0.45); box-shadow: 0 4px 18px rgba(255, 68, 68, 0.08); }
         .panel h3 { color: #00f0ff; margin-bottom: 14px; font-size: 17px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-        .form-grid-token { display: grid; grid-template-columns: 1.3fr 0.85fr 1.25fr 0.95fr 0.65fr 1.1fr auto; gap: 10px; align-items: center; }
+        .form-grid-token { display: grid; grid-template-columns: 1.55fr 0.85fr 1.25fr 0.95fr 0.65fr 1.1fr auto; gap: 10px; align-items: center; }
+        .token-input-group { display: flex; align-items: center; gap: 6px; width: 100%; }
+        .token-input-group input { flex: 1; min-width: 0; }
+        .btn-dice {
+            background: rgba(0, 240, 255, 0.16);
+            border: 1px solid #00f0ff;
+            color: #00f0ff;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            line-height: 1;
+            cursor: pointer;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+        .btn-dice:hover { background: rgba(0, 240, 255, 0.4); transform: rotate(25deg); }
+        .btn-dice:active { transform: scale(0.92) rotate(90deg); }
         .form-grid-buyer { display: grid; grid-template-columns: 1.1fr 1.1fr 1.2fr 0.8fr 1fr 0.8fr auto; gap: 10px; align-items: center; }
         .form-grid-device { display: grid; grid-template-columns: 1.3fr 1.1fr 1fr auto; gap: 10px; align-items: center; }
         .form-grid-blocked { display: grid; grid-template-columns: 1.4fr 1.6fr 0.9fr auto; gap: 10px; align-items: center; }
@@ -320,8 +336,11 @@
                 <button class="btn-warn" onclick="cancelEditToken()">✖️ Batal Edit</button>
             </div>
             <div class="form-grid-token">
-                <input type="text" id="tokenInput" placeholder="Nama Token (Contoh: ZEE_P04X)">
-                <select id="statusInput">
+                <div class="token-input-group">
+                    <input type="text" id="tokenInput" placeholder="Nama Token (Contoh: ZEE_P04X)">
+                    <button type="button" class="btn-dice" onclick="generateRandomToken(true)" title="Acak Key Baru">🎲</button>
+                </div>
+                <select id="statusInput" onchange="onStatusChange()">
                     <option value="premium">Premium</option>
                     <option value="free">Free</option>
                 </select>
@@ -1399,11 +1418,56 @@
         document.getElementById("tokenInput").focus();
     }
 
+    function randomLetters(minLen, maxLen) {
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const len = Math.floor(Math.random() * (maxLen - minLen + 1)) + minLen;
+        let res = "";
+        for (let i = 0; i < len; i++) {
+            res += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return res;
+    }
+
+    function randomDigits(minLen, maxLen) {
+        const len = Math.floor(Math.random() * (maxLen - minLen + 1)) + minLen;
+        let res = "";
+        for (let i = 0; i < len; i++) {
+            res += Math.floor(Math.random() * 10);
+        }
+        return res;
+    }
+
+    function generateRandomToken(force = true) {
+        const input = document.getElementById("tokenInput");
+        if (!input) return;
+        if (!force && editingTokenOriginalKey) return;
+
+        const status = document.getElementById("statusInput").value;
+        let newToken = "";
+        let attempts = 0;
+        do {
+            if (status === "free") {
+                newToken = `ZEE_FREE_${randomLetters(5, 7)}_${randomDigits(3, 6)}`;
+            } else {
+                newToken = `ZEE_${randomLetters(7, 8)}_${randomDigits(4, 5)}`;
+            }
+            attempts++;
+        } while (cachedTokens && cachedTokens[newToken] && attempts < 20);
+
+        input.value = newToken;
+    }
+
+    function onStatusChange() {
+        if (!editingTokenOriginalKey) {
+            generateRandomToken(true);
+        }
+    }
+
     function cancelEditToken() {
         editingTokenOriginalKey = null;
         document.getElementById("tokenEditBanner").classList.remove("active");
-        document.getElementById("tokenInput").value = "";
         document.getElementById("statusInput").value = "premium";
+        generateRandomToken(true);
         document.getElementById("expireModeInput").value = "duration";
         document.getElementById("durationDaysInput").value = "30";
         document.getElementById("expiredInput").value = "";
@@ -2459,6 +2523,7 @@
 
     window.onload = function() {
         toggleExpireMode();
+        generateRandomToken(true);
         loadAllData();
     };
 </script>
